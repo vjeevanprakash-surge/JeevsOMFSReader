@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
+import Sheet from '../components/Sheet';
 import { formatDate } from '../lib/format';
 import { loadArticle } from '../lib/article';
 import { loadFullText, NotAvailable, type Block, type FullText, type Inline, type Reference, type Section } from '../lib/fulltext';
@@ -238,27 +239,6 @@ function RefText({ r }: { r: Reference }) {
         </a>
       )}
     </>
-  );
-}
-
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet glass" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-head">
-          <h2>{title}</h2>
-          <button type="button" className="btn" onClick={onClose}>
-            Close
-          </button>
-        </div>
-        <div className="sheet-body">{children}</div>
-      </div>
-    </div>
   );
 }
 

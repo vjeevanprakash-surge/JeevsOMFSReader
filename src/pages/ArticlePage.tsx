@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { formatDate } from '../lib/format';
 import BookmarkButton from '../components/BookmarkButton';
 import KeyResultChart from '../components/KeyResultChart';
+import ListsButton from '../components/ListsButton';
+import NotePanel from '../components/NotePanel';
 import ShareButton from '../components/ShareButton';
 import StudyBadge from '../components/StudyBadge';
 import { journalById } from '../data/journals';
@@ -148,6 +150,7 @@ export default function ArticlePage() {
             PubMed
           </a>
         )}
+        <ListsButton id={a.id} />
         <ShareButton article={a} />
       </div>
       {pdfState !== 'idle' && pdfState !== 'busy' && (
@@ -170,6 +173,8 @@ export default function ArticlePage() {
           <p className="muted">From the authors’ abstract.</p>
         </section>
       )}
+
+      <NotePanel key={a.id} id={a.id} />
 
       <section className="abstract">
         <h2>Abstract</h2>

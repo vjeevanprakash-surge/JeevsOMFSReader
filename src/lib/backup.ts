@@ -1,5 +1,6 @@
 import { exportStores, importStores, type BackupStore } from './db';
 import { downloadText } from './citation';
+import { refreshNoteIds } from './notes';
 import { refreshReadIds } from './reads';
 
 /**
@@ -146,7 +147,7 @@ export async function restoreBackup(raw: unknown): Promise<RestoreSummary> {
       // Private mode.
     }
   }
-  await refreshReadIds();
+  await Promise.all([refreshReadIds(), refreshNoteIds()]);
   return { saved: counts.bookmarks ?? 0, reads: counts.reads ?? 0, notes: counts.notes ?? 0, lists: counts.lists ?? 0 };
 }
 

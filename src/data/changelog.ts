@@ -12,6 +12,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.21',
+    date: '2026-12-15',
+    title: 'Notes and reading lists',
+    changes: [
+      'My note on every paper: jot down why it matters or a question for journal club. It saves as you type and stays private on this device.',
+      'Reading lists: tap ☰ Add to list on a paper to file it under “Journal club”, “Thesis” or any list you make. Saved has a tab for each list, with Rename, Delete and export.',
+      'Exported citations (Vancouver and BibTeX) now include your notes, and cards show 📝 when you’ve written one.',
+    ],
+  },
+  {
     version: '1.20',
     date: '2026-12-15',
     title: 'Back up and restore your reading',

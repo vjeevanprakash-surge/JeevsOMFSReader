@@ -4,16 +4,28 @@ import { journalById } from '../data/journals';
 import { isNew } from '../lib/pdf';
 import { articlePath } from '../lib/routes';
 import { formatDate, shortAuthors } from '../lib/format';
+import { useNoteIds } from '../lib/notes';
 import { useReadIds } from '../lib/reads';
 import type { Article } from '../lib/types';
 import BookmarkButton from './BookmarkButton';
 import StudyBadge from './StudyBadge';
 
 /** `index` staggers the entrance animation (position within its page of results). */
-/** `note`: an optional line shown under the title (e.g. why a classic paper matters). */
-export default function ArticleCard({ article: a, index = 0, note }: { article: Article; index?: number; note?: string }) {
+/** `note`: an optional line shown under the title (e.g. why a classic paper matters); `noteIsMine`: it is the reader's own note. */
+export default function ArticleCard({
+  article: a,
+  index = 0,
+  note,
+  noteIsMine,
+}: {
+  article: Article;
+  index?: number;
+  note?: string;
+  noteIsMine?: boolean;
+}) {
   const region = journalById(a.journalId)?.region;
   const read = useReadIds().has(a.id);
+  const noted = useNoteIds().has(a.id);
   return (
     <article
       className={`card ${a.isOpenAccess ? 'card-free' : 'card-paid'}`}
@@ -26,6 +38,11 @@ export default function ArticleCard({ article: a, index = 0, note }: { article: 
         <StudyBadge type={a.studyType} />
         {isNew(a) && <span className="badge-new">New</span>}
         {read && <span className="badge-read">✓ Read</span>}
+        {noted && !noteIsMine && (
+          <span className="badge-read" title="You wrote a note">
+            📝 Note
+          </span>
+        )}
         <BookmarkButton id={a.id} />
       </div>
       <h3 className="card-title">
@@ -33,7 +50,7 @@ export default function ArticleCard({ article: a, index = 0, note }: { article: 
           {a.title}
         </Link>
       </h3>
-      {note && <p className="card-note">{note}</p>}
+      {note && <p className={noteIsMine ? 'card-mynote' : 'card-note'}>{note}</p>}
       <p className="card-authors">{shortAuthors(a)}</p>
       <p className="card-meta">
         <span className="journal">{a.journalAbbr}</span>
