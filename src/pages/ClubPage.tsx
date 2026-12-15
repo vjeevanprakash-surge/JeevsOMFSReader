@@ -153,6 +153,8 @@ export default function ClubPage() {
             <label key={k} className="pico-box">
               <span>{label}</span>
               <textarea value={pico[k]} rows={3} maxLength={5000} onChange={(e) => update({ pico: { ...pico, [k]: e.target.value } })} />
+              {/* Printed as text: text boxes don't grow to fit on paper in every browser. */}
+              <span className="print-text">{pico[k] || '—'}</span>
             </label>
           ))}
         </div>
@@ -207,7 +209,7 @@ export default function ClubPage() {
         </ol>
       </section>
 
-      <section className="club-section" aria-labelledby="bottom-title">
+      <section className={`club-section ${note.bottomLine?.trim() ? '' : 'is-empty'}`} aria-labelledby="bottom-title">
         <h2 id="bottom-title">Bottom line for practice</h2>
         <textarea
           className="note-text"
@@ -217,9 +219,10 @@ export default function ClubPage() {
           placeholder="Will this change what you do? For which patients?"
           onChange={(e) => update({ bottomLine: e.target.value })}
         />
+        <p className="print-text">{note.bottomLine}</p>
       </section>
 
-      <section className="club-section" aria-labelledby="notes-title">
+      <section className={`club-section ${note.text.trim() ? '' : 'is-empty no-print'}`} aria-labelledby="notes-title">
         <h2 id="notes-title">Notes</h2>
         <textarea
           className="note-text"
@@ -229,6 +232,7 @@ export default function ClubPage() {
           placeholder="Questions for the group, points of discussion…"
           onChange={(e) => update({ text: e.target.value })}
         />
+        <p className="print-text">{note.text}</p>
       </section>
 
       <p className="muted club-foot">

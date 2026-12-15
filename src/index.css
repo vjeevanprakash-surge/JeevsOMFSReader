@@ -977,21 +977,40 @@ select option, select optgroup { background: var(--surface); color: var(--ink); 
 .check-a button.ans-unclear.active { background: var(--ink-2); }
 .club-foot { margin-top: 18px; font-size: 0.85rem; }
 .print-only { display: none; }
+.print-text { display: none; }
+/* Printed (or saved as PDF): one A4 page. Text boxes are swapped for their text, the chart is
+   narrower, and the checklist runs in two columns. An empty bottom line leaves room to write. */
 @media print {
   .topbar, .nav, .fsearch, .update-notice, .offline, .no-print, .install { display: none !important; }
   .print-only { display: inline; }
   body, .main { background: #fff !important; color: #000; }
   .main { padding: 0; max-width: none; }
   .page { animation: none; }
-  .club { max-width: none; font-size: 10.5pt; }
-  .club-head h1 { font-size: 15pt; }
-  .club-section { margin-top: 8pt; padding-top: 6pt; break-inside: avoid; }
-  .club-section h2 { font-size: 11.5pt; margin-bottom: 4pt; }
-  .pico-box textarea, .note-text { border: 1px solid #bbb; resize: none; min-height: 0; field-sizing: content; }
-  .checklist { gap: 3pt; }
+  .club { max-width: none; font-size: 9.5pt; line-height: 1.35; }
+  .club-head .eyebrow { margin: 0; font-size: 7.5pt; }
+  .club-head h1 { font-size: 13pt; margin: 1pt 0 3pt; }
+  .club-cite, .club-authors { font-size: 8.5pt; margin: 0; }
+  .club-authors { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .club-cite .badge { font-size: 7.5pt; padding: 0 4pt; }
+  .club-section { margin-top: 5pt; padding-top: 4pt; break-inside: avoid; }
+  .club-section h2 { font-size: 10.5pt; margin-bottom: 3pt; }
+  .club textarea { display: none; }
+  .print-text { display: block; margin: 0; white-space: pre-wrap; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 9pt; color: #000; }
+  .pico { grid-template-columns: 1fr 1fr; gap: 3pt 10pt; }
+  .pico-box { gap: 0; font-size: 7.5pt; }
+  .club-section.is-empty .print-text { height: 16mm; border: 1px solid #bbb; border-radius: 4px; }
+  .club .kr { max-width: 120mm; margin: 0 0 3pt; padding: 3pt 6pt; }
+  .club .kr-context { -webkit-line-clamp: 2; line-clamp: 2; font-size: 8pt; }
+  .club-take { margin: 2pt 0 0; font-size: 9pt; }
+  .club .short-number { margin: 0 0 3pt; padding: 1pt 6pt; font-size: 9.5pt; }
+  .checklist { display: block; columns: 2; column-gap: 12pt; padding-left: 1.2em; }
+  .checklist li { display: list-item; break-inside: avoid; margin-bottom: 2pt; font-size: 8.5pt; }
+  .check-q { display: inline; }
+  .check-a { display: inline; border: 0; background: none; padding: 0; margin-left: 3pt; }
   .check-a button:not(.active) { display: none; }
-  .check-a { border: 0; background: none; padding: 0; }
-  .check-a button.active { min-height: 0; padding: 1pt 6pt; box-shadow: none; }
-  .kr { break-inside: avoid; }
+  /* Unanswered: room to circle one by hand. */
+  .check-a:not(:has(.active))::after { content: 'Yes · No · Unclear'; color: #777; font-size: 7.5pt; }
+  .check-a button.active { min-height: 0; padding: 0 4pt; font-size: 7.5pt; box-shadow: none; border-radius: 3px; }
+  .club-foot { margin-top: 5pt; font-size: 7.5pt; }
   @page { size: A4; margin: 12mm; }
 }

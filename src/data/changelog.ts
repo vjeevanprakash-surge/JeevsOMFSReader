@@ -12,6 +12,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.24',
+    date: '2026-12-15',
+    title: 'Journal club sheet prints on one page',
+    changes: [
+      'The printed (or PDF) journal club sheet now fits on one A4 page: a compact header, PICO and the checklist in two columns, and a narrower chart.',
+      'Everything you typed prints in full, in every browser. Unanswered questions print “Yes · No · Unclear” to circle by hand, and an empty bottom line leaves space to write.',
+    ],
+  },
+  {
     version: '1.23',
     date: '2026-12-15',
     title: 'Journal club mode',
