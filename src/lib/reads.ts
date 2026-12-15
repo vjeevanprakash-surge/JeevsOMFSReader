@@ -19,6 +19,12 @@ function load() {
 
 export const loadReadIds = () => load().then(() => ids ?? EMPTY);
 
+/** Reloads from the database (after a restore). */
+export function refreshReadIds() {
+  loading = undefined;
+  return load();
+}
+
 export async function markRead(id: string) {
   (ids ??= new Set()).add(id);
   notify();

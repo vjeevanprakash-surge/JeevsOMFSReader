@@ -12,6 +12,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.20',
+    date: '2026-12-15',
+    title: 'Back up and restore your reading',
+    changes: [
+      'Settings → Your data: download one backup file with your saved papers, reads and streak, notes, reading lists and My topics, and restore it on a new phone or after clearing the browser. Restoring adds to what is already here; nothing is deleted.',
+      'Your NCBI key and contact email are never put in the backup.',
+      'Saved reminds you to make a backup once you have more than ten papers saved and haven’t backed up in a month.',
+    ],
+  },
+  {
     version: '1.19',
     date: '2026-11-03',
     title: 'Update news as a banner',

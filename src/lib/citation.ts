@@ -41,9 +41,10 @@ export function toBibtex(a: Article): string {
   return `@article{${firstAuthor}${a.year}${firstWord},\n${body}\n}`;
 }
 
-/** Downloads text as a .txt file. */
+/** Downloads text as a file (plain text, or JSON for a .json name). */
 export function downloadText(filename: string, content: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+  const type = filename.endsWith('.json') ? 'application/json' : 'text/plain;charset=utf-8';
+  const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;

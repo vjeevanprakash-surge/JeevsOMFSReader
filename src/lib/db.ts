@@ -14,11 +14,40 @@ interface OmfsDB extends DBSchema {
   reads: { key: string; value: { id: string; at: number } };
   /** Papers skipped in Shorts, so they don't come back. */
   skips: { key: string; value: { id: string; at: number } };
+  /** The reader's own note on a paper, and their journal-club appraisal of it. */
+  notes: { key: string; value: Note };
+  /** Reading lists ("Journal club", "Thesis"...). */
+  lists: { key: string; value: ReadingList };
+}
+
+export interface Pico {
+  population: string;
+  intervention: string;
+  comparison: string;
+  outcome: string;
+}
+export type Answer = 'yes' | 'no' | 'unclear';
+export interface Note {
+  /** The article id. */
+  id: string;
+  text: string;
+  updatedAt: number;
+  pico?: Pico;
+  /** Checklist item id → answer. */
+  appraisal?: Record<string, Answer>;
+  bottomLine?: string;
+}
+export interface ReadingList {
+  id: string;
+  name: string;
+  articleIds: string[];
+  createdAt: number;
+  updatedAt: number;
 }
 
 let dbp: Promise<IDBPDatabase<OmfsDB>> | undefined;
 const db = () =>
-  (dbp ??= openDB<OmfsDB>('omfs-reader', 4, {
+  (dbp ??= openDB<OmfsDB>('omfs-reader', 5, {
     upgrade(d, oldVersion) {
       if (oldVersion < 1) {
         d.createObjectStore('articles', { keyPath: 'id' });
@@ -30,6 +59,10 @@ const db = () =>
       if (oldVersion < 4) {
         d.createObjectStore('reads', { keyPath: 'id' });
         d.createObjectStore('skips', { keyPath: 'id' });
+      }
+      if (oldVersion < 5) {
+        d.createObjectStore('notes', { keyPath: 'id' });
+        d.createObjectStore('lists', { keyPath: 'id' });
       }
     },
   }));
@@ -101,4 +134,89 @@ export async function skipIds(): Promise<Set<string>> {
   const all = await d.getAll('skips');
   for (const s of all) if (s.at < cutoff) await d.delete('skips', s.id);
   return new Set(all.filter((s) => s.at >= cutoff).map((s) => s.id));
+}
+
+export const getNote = async (id: string) => (await db()).get('notes', id);
+export const allNotes = async () => (await db()).getAll('notes');
+/** Saves a note; one with nothing in it at all is deleted. */
+export async function saveNote(n: Note) {
+  const d = await db();
+  const empty =
+    !n.text.trim() &&
+    !n.bottomLine?.trim() &&
+    !Object.keys(n.appraisal ?? {}).length &&
+    !Object.values(n.pico ?? {}).some((v) => v.trim());
+  if (empty) await d.delete('notes', n.id);
+  else await d.put('notes', { ...n, updatedAt: Date.now() });
+}
+
+export const allLists = async () => (await db()).getAll('lists').then((l) => l.sort((a, b) => a.createdAt - b.createdAt));
+export async function saveList(l: ReadingList) {
+  await (await db()).put('lists', { ...l, updatedAt: Date.now() });
+}
+export const deleteList = async (id: string) => (await db()).delete('lists', id);
+export async function newList(name: string): Promise<ReadingList> {
+  const now = Date.now();
+  const l = { id: `l${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, name, articleIds: [], createdAt: now, updatedAt: now };
+  await (await db()).put('lists', l);
+  return l;
+}
+/** Adds the paper to the list (and to Saved), or takes it out. */
+export async function toggleInList(listId: string, articleId: string, on: boolean) {
+  const d = await db();
+  const l = await d.get('lists', listId);
+  if (!l) return;
+  const ids = l.articleIds.filter((x) => x !== articleId);
+  if (on) {
+    ids.unshift(articleId);
+    if (!(await d.get('bookmarks', articleId))) await d.put('bookmarks', { id: articleId, savedAt: Date.now() });
+  }
+  await d.put('lists', { ...l, articleIds: ids, updatedAt: Date.now() });
+}
+
+/** The stores a backup carries (not PDFs, full text or query caches: those can be fetched again). */
+export const BACKUP_STORES = ['bookmarks', 'reads', 'skips', 'notes', 'lists', 'articles'] as const;
+export type BackupStore = (typeof BACKUP_STORES)[number];
+
+export async function exportStores(): Promise<Record<BackupStore, unknown[]>> {
+  const d = await db();
+  const [bookmarks, reads, skips, notes, lists] = await Promise.all([
+    d.getAll('bookmarks'),
+    d.getAll('reads'),
+    d.getAll('skips'),
+    d.getAll('notes'),
+    d.getAll('lists'),
+  ]);
+  // Only the papers something refers to, so a restored Saved page and lists show them offline.
+  const wanted = new Set([...bookmarks.map((b) => b.id), ...notes.map((n) => n.id), ...lists.flatMap((l) => l.articleIds)]);
+  const articles = (await Promise.all([...wanted].map((id) => d.get('articles', id)))).filter(Boolean);
+  return { bookmarks, reads, skips, notes, lists, articles };
+}
+
+const stamp = (r: unknown) => {
+  const o = r as { at?: number; savedAt?: number; updatedAt?: number; firstSeen?: number };
+  return o.updatedAt ?? o.savedAt ?? o.at ?? o.firstSeen ?? 0;
+};
+/** Merges checked records in: a record replaces what is here only if it is newer. Returns counts. */
+export async function importStores(data: Partial<Record<BackupStore, { id: string }[]>>) {
+  const d = await db();
+  const counts: Partial<Record<BackupStore, number>> = {};
+  for (const store of BACKUP_STORES) {
+    const rows = data[store];
+    if (!rows?.length) continue;
+    const tx = d.transaction(store, 'readwrite');
+    let n = 0;
+    for (const row of rows) {
+      const prev = await tx.store.get(row.id);
+      // Reads keep their first time (see saveRead); everything else keeps the newest.
+      const take = !prev || (store === 'reads' ? stamp(row) < stamp(prev) : stamp(row) > stamp(prev));
+      if (take) {
+        await tx.store.put(row as never);
+        n++;
+      }
+    }
+    await tx.done;
+    counts[store] = n;
+  }
+  return counts;
 }

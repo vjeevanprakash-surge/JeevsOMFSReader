@@ -5,6 +5,7 @@ import { APP_VERSION, CHANGELOG } from '../data/changelog';
 import { ReleaseCard } from './ChangelogPage';
 import { ACCESS_TIERS, accessTier, byFreeAccess, JOURNALS, specialtyOf } from '../data/journals';
 import { specialtyLabel } from '../data/specialties';
+import BackupPanel from '../components/BackupPanel';
 import InstallBanner from '../components/InstallBanner';
 import MyTopicsPicker from '../components/MyTopicsPicker';
 import SoundToggle from '../components/SoundToggle';
@@ -51,6 +52,7 @@ export default function SettingsPage() {
         </p>
         <MyTopicsPicker />
       </section>
+      <BackupPanel />
       <section className="panel" aria-labelledby="sound-title">
         <h2 id="sound-title">Sound and tips</h2>
         <SoundToggle />

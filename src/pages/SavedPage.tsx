@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import ArticleCard from '../components/ArticleCard';
 import { downloadText, toBibtex, toVancouver } from '../lib/citation';
 import { bookmarkedArticles } from '../lib/db';
+import { downloadBackup, lastBackup } from '../lib/backup';
 import type { Article } from '../lib/types';
+
+const BACKUP_NUDGE_AFTER = 10;
+const backupDue = () => Date.now() - (lastBackup() ?? 0) > 30 * 864e5;
 
 export default function SavedPage() {
   const [articles, setArticles] = useState<Article[] | null>(null);
@@ -16,6 +20,14 @@ export default function SavedPage() {
         <h1>Saved</h1>
         <p className="lede">Saved articles stay on this device and are available offline.</p>
       </div>
+      {articles && articles.length > BACKUP_NUDGE_AFTER && backupDue() && (
+        <p className="muted backup-nudge">
+          Last backup: {lastBackup() ? new Date(lastBackup()!).toLocaleDateString() : 'never'} ·{' '}
+          <button type="button" className="linkish" onClick={() => void downloadBackup().then(() => setArticles([...articles]))}>
+            Download a backup
+          </button>
+        </p>
+      )}
       {articles && articles.length > 0 && (
         <div className="actions">
           <button type="button" className="btn" onClick={() => downloadText('omfs-saved-vancouver.txt', articles.map((a, i) => `${i + 1}. ${toVancouver(a)}`).join('\n'))}>
