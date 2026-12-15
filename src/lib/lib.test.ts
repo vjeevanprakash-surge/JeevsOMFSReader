@@ -490,3 +490,40 @@ describe('visits', async () => {
     expect(sinceLastVisit(a)).toBe(false);
   });
 });
+
+describe('journal club', async () => {
+  const { draftPico } = await import('./pico');
+  const { checklistFor } = await import('../data/checklists');
+
+  it('takes labelled PICO sections from a structured abstract', () => {
+    const p = draftPico(
+      'BACKGROUND: Dry socket is common.\n\nPARTICIPANTS: 120 adults having third molars removed.\n\nINTERVENTIONS: Chlorhexidine gel versus placebo gel.\n\nMAIN OUTCOME MEASURES: Alveolar osteitis at day 7.\n\nRESULTS: Fewer cases.\n\nCONCLUSIONS: It helps.',
+    );
+    expect(p.population).toBe('120 adults having third molars removed.');
+    expect(p.intervention).toMatch(/^Chlorhexidine/);
+    expect(p.outcome).toBe('Alveolar osteitis at day 7.');
+  });
+
+  it('falls back to likely sentences', () => {
+    const p = draftPico(
+      'We enrolled 84 patients with mandibular fractures. Patients were randomized to titanium or resorbable plates. The primary outcome was infection at 6 weeks. Infection was rare. Both work.',
+    );
+    expect(p.population).toMatch(/84 patients/);
+    expect(p.intervention).toMatch(/randomized to/);
+    expect(p.outcome).toMatch(/primary outcome/);
+  });
+
+  it('works on the fixture abstract without throwing', () => {
+    const [a] = parsePubmedXml(xml);
+    const p = draftPico(a.abstract);
+    expect(Object.values(p).some(Boolean)).toBe(true);
+  });
+
+  it('picks the checklist by study type', () => {
+    expect(checklistFor('rct').id).toBe('rct');
+    expect(checklistFor('meta').id).toBe('review');
+    expect(checklistFor('sr').id).toBe('review');
+    expect(checklistFor('observational').id).toBe('observational');
+    expect(checklistFor(undefined).id).toBe('general');
+  });
+});

@@ -12,6 +12,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.23',
+    date: '2026-12-15',
+    title: 'Journal club mode',
+    changes: [
+      'Tap 🎓 Journal club on any paper for a one-page appraisal sheet: PICO drafted from the abstract (edit anything), the key result chart, and a short checklist for the design: CONSORT-style for trials, PRISMA/AMSTAR-style for reviews, STROBE-style for cohort studies.',
+      'Answer each question Yes, No or Unclear, add your bottom line for practice, then print it, save it as a PDF or share it as text. Everything is saved on this device and goes into your backup.',
+    ],
+  },
+  {
     version: '1.22',
     date: '2026-12-15',
     title: 'What’s new since your last visit',

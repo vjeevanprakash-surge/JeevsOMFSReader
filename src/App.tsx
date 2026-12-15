@@ -7,6 +7,7 @@ import { APP_VERSION, CHANGELOG } from './data/changelog';
 import ArticlePage from './pages/ArticlePage';
 import BrowsePage from './pages/BrowsePage';
 import ChangelogPage from './pages/ChangelogPage';
+import ClubPage from './pages/ClubPage';
 import ClassicsPage from './pages/ClassicsPage';
 import ReaderPage from './pages/ReaderPage';
 import SavedPage from './pages/SavedPage';
@@ -205,6 +206,7 @@ function Shell() {
             <Route path="/search" element={<SearchPage />} />
             <Route path="/article/*" element={<ArticlePage />} />
             <Route path="/read/*" element={<ReaderPage />} />
+            <Route path="/club/*" element={<ClubPage />} />
             <Route path="/classics" element={<ClassicsPage />} />
             <Route path="/saved" element={<SavedPage />} />
             <Route path="/stats" element={<StatsPage />} />

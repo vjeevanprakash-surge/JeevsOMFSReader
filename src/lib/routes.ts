@@ -8,6 +8,8 @@ const encodeId = (id: string) => encodeURIComponent(id).replace(/%2F/gi, '/').re
 export const articlePath = (id: string) => `/article/${encodeId(id)}`;
 /** The in-app reader for an article's full text: `/read/pmid:123`. */
 export const readerPath = (id: string) => `/read/${encodeId(id)}`;
+/** The journal-club appraisal sheet: `/club/pmid:123`. */
+export const clubPath = (id: string) => `/club/${encodeId(id)}`;
 
 /** Recovers the article id from the splat, tolerating already-decoded or malformed input. */
 export function parseArticleId(raw: string | undefined): string {

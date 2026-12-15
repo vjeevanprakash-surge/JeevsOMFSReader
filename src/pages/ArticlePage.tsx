@@ -14,7 +14,7 @@ import { deletePdf, getPdf } from '../lib/db';
 import { canCachePdf, downloadPdf, isNew, openCachedPdf } from '../lib/pdf';
 import { quickTake } from '../lib/quicktake';
 import { markRead } from '../lib/reads';
-import { parseArticleId, readerPath } from '../lib/routes';
+import { clubPath, parseArticleId, readerPath } from '../lib/routes';
 import type { Article } from '../lib/types';
 
 const READ_AFTER_MS = 10_000;
@@ -150,6 +150,9 @@ export default function ArticlePage() {
             PubMed
           </a>
         )}
+        <Link className="btn" to={clubPath(a.id)} state={{ article: a }}>
+          🎓 Journal club
+        </Link>
         <ListsButton id={a.id} />
         <ShareButton article={a} />
       </div>
