@@ -5,6 +5,7 @@ import { isNew } from '../lib/pdf';
 import { articlePath } from '../lib/routes';
 import { formatDate, shortAuthors } from '../lib/format';
 import { useNoteIds } from '../lib/notes';
+import { sinceLastVisit } from '../lib/visits';
 import { useReadIds } from '../lib/reads';
 import type { Article } from '../lib/types';
 import BookmarkButton from './BookmarkButton';
@@ -36,7 +37,7 @@ export default function ArticleCard({
           {a.isOpenAccess ? 'Free' : '🔒 Subscription'}
         </span>
         <StudyBadge type={a.studyType} />
-        {isNew(a) && <span className="badge-new">New</span>}
+        {(isNew(a) || sinceLastVisit(a)) && <span className="badge-new">New</span>}
         {read && <span className="badge-read">✓ Read</span>}
         {noted && !noteIsMine && (
           <span className="badge-read" title="You wrote a note">

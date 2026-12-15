@@ -12,6 +12,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.22',
+    date: '2026-12-15',
+    title: 'What’s new since your last visit',
+    changes: [
+      'Shorts and Browse now count the papers added since your last visit, and mark them New.',
+      'Stats has a “This week” recap: papers read, saved and noted, and the topics you read most.',
+    ],
+  },
+  {
     version: '1.21',
     date: '2026-12-15',
     title: 'Notes and reading lists',

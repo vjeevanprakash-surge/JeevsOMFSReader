@@ -16,6 +16,7 @@ import { hideSplash } from '../lib/splash';
 import { hintsSeen } from '../lib/hints';
 import { playSave, welcomeOnce } from '../lib/sound';
 import { articlePath } from '../lib/routes';
+import { lastVisit, sinceLastVisit } from '../lib/visits';
 import type { Article, SpecialtyId } from '../lib/types';
 
 interface Card {
@@ -106,6 +107,8 @@ export default function ShortsPage() {
   };
 
   const current = deck[0];
+  const last = lastVisit();
+  const freshCount = last ? deck.filter((c) => sinceLastVisit(c.a, last)).length : 0;
   const flash = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(''), 1600);
@@ -212,6 +215,11 @@ export default function ShortsPage() {
       {current ? (
         <>
           <p className="shorts-count" aria-live="polite">
+            {freshCount > 0 && (
+              <>
+                <strong className="new-since">{freshCount} new since your last visit</strong> ·{' '}
+              </>
+            )}
             {deck.length}
             {next.hasMore ? '+' : ''} {deck.length === 1 && !next.hasMore ? 'card' : 'cards'} left
           </p>
@@ -243,6 +251,7 @@ export default function ShortsPage() {
                       {t}
                     </span>
                   ))}
+                {sinceLastVisit(current.a, last) && <span className="badge-new">New</span>}
                 {current.mine && <span className="badge-new">My topic</span>}
               </div>
               <h2 className="short-title">{current.a.title}</h2>

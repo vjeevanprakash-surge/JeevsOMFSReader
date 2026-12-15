@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { lastVisit, lastVisitLabel, sinceLastVisit } from '../lib/visits';
 import { cachedQuery, runQuery } from '../lib/query';
 import type { Article, ArticleQuery } from '../lib/types';
 import ArticleCard from './ArticleCard';
@@ -94,11 +95,20 @@ export default function ArticleList({ query }: { query: Omit<ArticleQuery, 'page
   const seen = new Set<string>();
   const articles = pages.flat().filter((a) => !seen.has(a.id) && seen.add(a.id));
   const waitingForFirst = loading && !articles.length;
+  const last = lastVisit();
+  const freshCount = last ? articles.filter((a) => sinceLastVisit(a, last)).length : 0;
 
   return (
     <section>
       <p className="result-count" aria-live="polite">
         {waitingForFirst ? 'Loading articles…' : `${total.toLocaleString()} articles`}
+        {!waitingForFirst && freshCount > 0 && (
+          <span className="new-since">
+            {' '}
+            · {freshCount}
+            {hasMore ? '+' : ''} new since your last visit ({lastVisitLabel()})
+          </span>
+        )}
         {loading && stale && <span className="refreshing"> · checking for new articles…</span>}
       </p>
       {errors.length > 0 && (

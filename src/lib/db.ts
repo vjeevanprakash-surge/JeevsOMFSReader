@@ -88,6 +88,7 @@ export const allArticles = async () => (await db()).getAll('articles');
 
 export const isBookmarked = async (id: string) => !!(await (await db()).get('bookmarks', id));
 export const addBookmark = async (id: string) => (await db()).put('bookmarks', { id, savedAt: Date.now() });
+export const allBookmarks = async () => (await db()).getAll('bookmarks');
 export const removeBookmark = async (id: string) => (await db()).delete('bookmarks', id);
 
 export async function bookmarkedArticles(): Promise<Article[]> {

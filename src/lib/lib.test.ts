@@ -6,6 +6,7 @@ import { toBibtex, toVancouver } from './citation';
 import { mapCrossrefWork } from './crossref';
 import { isNew } from './pdf';
 import { buildPubmedTerm, parsePubmedXml } from './pubmed';
+import type { Article } from './types';
 
 
 describe('parsePubmedXml', () => {
@@ -461,5 +462,31 @@ describe('key result for charts', async () => {
     expect(findKeyResult('Response was 35% vs 17%.')!.result).toMatchObject({ kind: 'compare', a: 35, b: 17 });
     expect(findKeyResult('Sensitivity was 92% overall.')!.result).toMatchObject({ kind: 'accuracy', measure: 'sensitivity', value: 92, percent: true });
     expect(findKeyResult('MD -1.2 (95% CI -2.0 to -0.4) in pain scores.')!.result).toMatchObject({ value: -1.2, lo: -2, hi: -0.4 });
+  });
+});
+
+describe('visits', async () => {
+  const { touchVisit, lastVisit, sinceLastVisit } = await import('./visits');
+  const H = 3_600_000;
+  const t0 = new Date(2026, 11, 10, 9).getTime();
+
+  it('starts a new visit after 30 minutes away', () => {
+    localStorage.clear();
+    touchVisit(t0);
+    expect(lastVisit()).toBeUndefined();
+    touchVisit(t0 + 0.25 * H); // same visit
+    expect(lastVisit()).toBeUndefined();
+    touchVisit(t0 + 2 * H); // a new one
+    expect(lastVisit()).toBe(t0);
+  });
+
+  it('marks papers added after the last visit', () => {
+    const a = { addedDate: '2026-12-11', pubDate: '2026-12-11' } as Article;
+    expect(sinceLastVisit(a, t0)).toBe(true);
+    expect(sinceLastVisit({ ...a, addedDate: '2026-12-09' }, t0)).toBe(false);
+    expect(sinceLastVisit({ ...a, addedDate: '2026-12-10', firstSeen: t0 + H }, t0)).toBe(true);
+    expect(sinceLastVisit({ ...a, addedDate: '2026-12-10', firstSeen: t0 - H }, t0)).toBe(false);
+    localStorage.clear(); // no earlier visit
+    expect(sinceLastVisit(a)).toBe(false);
   });
 });

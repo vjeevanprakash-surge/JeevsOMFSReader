@@ -4,7 +4,7 @@ import { SPECIALTIES } from '../data/specialties';
 import { STUDY_TYPES } from '../data/studyTypes';
 import { OTHER_TOPIC, TOPICS } from '../data/topics';
 import { Link } from 'react-router-dom';
-import { allArticles, allReads, bookmarkedArticles, pdfIds } from '../lib/db';
+import { allArticles, allBookmarks, allNotes, allReads, bookmarkedArticles, pdfIds } from '../lib/db';
 import { readingStats, type ReadingStats } from '../lib/reads';
 import type { Article } from '../lib/types';
 
@@ -77,13 +77,54 @@ function ReadingPanel({ r }: { r: ReadingStats }) {
   );
 }
 
+interface Week {
+  read: number;
+  saved: number;
+  noted: number;
+  topics: string[];
+}
+
+/** The last 7 days in a sentence: what was read, saved and noted, and the topics read most. */
+async function thisWeek(all: Article[], reads: { id: string; at: number }[]): Promise<Week> {
+  const since = Date.now() - 7 * 864e5;
+  const [marks, notes] = await Promise.all([allBookmarks(), allNotes()]);
+  const byId = new Map(all.map((a) => [a.id, a]));
+  const recent = reads.filter((r) => r.at >= since);
+  const topics = count(recent.flatMap((r) => byId.get(r.id)?.topics.filter((t) => t !== OTHER_TOPIC) ?? []));
+  return {
+    read: recent.length,
+    saved: marks.filter((m) => m.savedAt >= since).length,
+    noted: notes.filter((n) => n.updatedAt >= since && n.text.trim()).length,
+    topics: [...topics].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t),
+  };
+}
+
+function WeekPanel({ w }: { w: Week }) {
+  if (!w.read && !w.saved && !w.noted) return null;
+  const n = (k: number, one: string) => `${k} ${one}${k === 1 ? '' : 's'}`;
+  return (
+    <section className="panel week-recap" aria-labelledby="week-title">
+      <h2 id="week-title">This week</h2>
+      <p>
+        You read <strong>{n(w.read, 'paper')}</strong>, saved <strong>{w.saved}</strong> and wrote{' '}
+        <strong>{n(w.noted, 'note')}</strong>.
+        {w.topics.length > 0 && <> Mostly {w.topics.join(', ').replace(/, ([^,]*)$/, ' and $1')}.</>}
+      </p>
+    </section>
+  );
+}
+
 export default function StatsPage() {
   const [data, setData] = useState<{ all: Article[]; saved: Article[]; pdfs: number; reading: ReadingStats } | null>(null);
+  const [week, setWeek] = useState<Week | null>(null);
   const [scope, setScope] = useState<'all' | 'saved'>('all');
 
   useEffect(() => {
     Promise.all([allArticles(), bookmarkedArticles(), pdfIds(), allReads()])
-      .then(([all, saved, pdfs, reads]) => setData({ all, saved, pdfs: pdfs.length, reading: readingStats(reads) }))
+      .then(([all, saved, pdfs, reads]) => {
+        setData({ all, saved, pdfs: pdfs.length, reading: readingStats(reads) });
+        thisWeek(all, reads).then(setWeek).catch(() => undefined);
+      })
       .catch(() => setData({ all: [], saved: [], pdfs: 0, reading: readingStats([]) }));
   }, []);
 
@@ -111,6 +152,7 @@ export default function StatsPage() {
         </div>
       </div>
       <ReadingPanel r={data.reading} />
+      {week && <WeekPanel w={week} />}
       <div className="tiles">
         <div className="tile">
           <span className="tile-value">{data.all.length}</span>

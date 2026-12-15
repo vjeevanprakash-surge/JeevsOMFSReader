@@ -14,6 +14,7 @@ import SearchPage from './pages/SearchPage';
 import ShortsPage from './pages/ShortsPage';
 import { homeRedirect } from './lib/routes';
 import { hideSplash } from './lib/splash';
+import { touchVisit } from './lib/visits';
 import SettingsPage from './pages/SettingsPage';
 import StatsPage from './pages/StatsPage';
 import { APP_NAME, TAGLINE } from './data/brand';
@@ -135,6 +136,10 @@ function UpdatedNotice() {
     </div>
   );
 }
+
+// "New since your last visit": a visit starts now, or carries on if it was under 30 minutes ago.
+touchVisit();
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && touchVisit());
 
 function Shell() {
   const online = useOnline();
